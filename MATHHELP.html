@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Good Games — Neon Edition</title>
+
+<style>
+  html, body {
+    margin:0;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+    color:#fff;
+    /* Dark neon gradient background */
+    background: linear-gradient(135deg, #050814, #0a0f20, #051214, #14021f);
+  }
+
+  header {
+    text-align:center;
+    padding:25px;
+    font-size:32px;
+    font-weight:bold;
+    position: relative;
+    z-index: 2;
+  }
+
+  #search, #genreFilter {
+    width:90%;
+    max-width:500px;
+    margin:15px auto 10px auto;
+    display:block;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:#111726;
+    color:white;
+    font-size:16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .grid {
+    width:95%;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:26px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .card {
+    background:#111827;
+    border-radius:18px;
+    padding:15px;
+    border:2px solid rgba(0,255,255,0.3);
+    box-shadow:0 0 12px rgba(0,255,255,0.3);
+    transition:0.25s;
+  }
+
+  .card:hover {
+    transform:translateY(-6px);
+    border-color:rgba(0,255,255,0.8);
+    box-shadow:0 0 20px rgba(0,255,255,0.85);
+  }
+
+  .thumb {
+    width:100%;
+    height:180px;
+    background:#0d111d;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#00eaff;
+    font-size:20px;
+    font-weight:bold;
+    padding:10px;
+    box-shadow: inset 0 0 20px rgba(0,255,255,0.25);
+  }
+
+  .title {
+    font-size:18px;
+    margin-top:12px;
+    font-weight:bold;
+  }
+
+  .btn {
+    background:#00a86b;
+    display:inline-block;
+    padding:8px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    color:white;
+    font-weight:bold;
+    margin-top:6px;
+  }
+
+  .desc {
+    background:#0c1220;
+    border-left:3px solid #00eaff;
+    padding:8px;
+    margin-top:12px;
+    border-radius:6px;
+    display:none;
+    font-size:14px;
+    color:#cceaff;
+  }
+
+  .card:hover .desc {
+    display:block;
+  }
+
+  canvas {
+    display:block;
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    z-index:1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>The Good Games — Neon Edition</header>
+
+<input id="search" placeholder="Search games...">
+<select id="genreFilter">
+  <option value="">All Genres</option>
+</select>
+
+<div class="grid" id="grid"></div>
+
+<script>
+// Updated games array with genres
+const games = [
+  {name:"Baldis basics", id:"1-ufT8g4d7LQJiLHCvIVW3y5EcdCax55-", desc:"Silly school horror parody.", genres:["Horror","Puzzle"]},
+  {name:"KIRBYDREAM1", id:"10crjTIgj2ptIdXOOn5WSesuFdLneka-T", desc:"Cute Kirby platform adventure.", genres:["Platformer","Adventure"]},
+  {name:"KIRBYDREAM2", id:"118KloQXHO2ycHH7D4ZrHeVZRYrfuJTkA", desc:"Second Kirby dream world.", genres:["Platformer","Adventure"]},
+  {name:"1v1 lol", id:"11C2RubkeY6-vb-20oRWklYW1Gbw4AGSp", desc:"Fast online shooter battles.", genres:["Shooter","Action","Multiplayer"]},
+  {name:"deltarune", id:"12qzVTISo0nAQlf6Jlq7rk96zPpYuE3aw", desc:"Funny RPG with choices.", genres:["RPG","Story","Adventure"]},
+  {name:"geometry dash", id:"13_P8eJjI0f_CtsoqDbKRq9QV3c1N1Li3", desc:"Jump in rhythm challenge.", genres:["Arcade","Rhythm","Platformer"]},
+  {name:"DKC", id:"13bjsmjh6Mg8DSJnBKfP9pDzHGb9RRKtN", desc:"Classic Donkey Kong action.", genres:["Platformer","Classic"]},
+  {name:"undertale yellow", id:"14RSYBvJaxHlE7VyUjXKkdeU1EVEjDZke", desc:"Fan-made Undertale chapter.", genres:["RPG","Story","Fan-made"]},
+  {name:"drive mad", id:"15euRwrpSES0z9lFbmma88KUA6Au-t-_m", desc:"Crazy physics driving fun.", genres:["Arcade","Driving"]},
+  {name:"ultrakill", id:"15nbvfAlBMdYKuTy7JXONaob2vbh2a3Ii", desc:"Fast retro arena shooter.", genres:["Shooter","Action"]},
+  {name:"mario paint", id:"180qanTLwaKr3lsYW12D5f34LQlotMXjf", desc:"Old-school SNES creativity.", genres:["Sandbox","Creative"]},
+  {name:"kirby GBA", id:"18NiwCaFO2vy8Eupcr8iGo0ZzYbOZY95q", desc:"Pink hero adventure fun.", genres:["Platformer","Adventure"]},
+  {name:"infiltrating the airship", id:"19vQUnwexcngwjTqhnZYOvTDNtwiR22y0", desc:"Funny stickman heist mission.", genres:["Action","Stealth","Arcade"]},
+  {name:"Index", id:"1AaCQeWY5UytvJhG4smlOEbd-fl47QDVP", desc:"Folder index file set.", genres:["Misc / Unknown"]},
+  {name:"DK", id:"1BU9vmUxWASuWK5Xb4FgVIslJbbTFVk1f", desc:"Old-school barrel jumping.", genres:["Platformer","Classic"]},
+  {name:"Basket bros", id:"1DYzatlYybrzlZ3CLG_uXXpJJ2BmqveE0", desc:"Wild basketball battles.", genres:["Sports","Arcade"]},
+  {name:"github repo (dev files)", id:"1DlZcAqK7AtOWRJ0Q_twbnhX4_YZjZASx", desc:"Code project download.", genres:["Misc / Unknown"]},
+  {name:"escaping the prison", id:"1EdvQ_TF6rAS-wtlND1WdwYgP3yCYoyVW", desc:"Puzzle escape choices.", genres:["Puzzle","Adventure"]},
+  {name:"DOOM 64", id:"1EhSn7SYdSBkxUzc1XNw-BpaVTJvco27C", desc:"Retro demon blasting fun.", genres:["Shooter","Action","Classic"]},
+  {name:"breaking the bank", id:"1F8L6h5S-qMgUYAOBPKYBOzttujoGzzi1", desc:"Choose-your-own heist.", genres:["Puzzle","Strategy","Adventure"]},
+  {name:"Minecraft 1.12.2", id:"1G1ga0xCEIEuvf7tERXSjmKf2-PnIqT7F", desc:"Classic modded Minecraft version.", genres:["Sandbox","Creative","Adventure"]},
+  {name:"Chrome Bird", id:"1GAMgyt4t4fKXflMhjzo3AgtlytcObtPD", desc:"Jump little bird offline.", genres:["Arcade","Casual"]},
+  {name:"undertale", id:"1IhDU5YOrsdX4j5Zka0ltDfgh-sD_DKYy", desc:"Choices matter story RPG.", genres:["RPG","Story","Adventure"]},
+  {name:"super mario bros 3", id:"1JW_QZLOFwbEOledAuXjEIfKnc1x2rp5o", desc:"NES Mario platforming.", genres:["Platformer","Classic"]},
+  {name:"Doom (classic)", id:"1Jmju8t7b8JD8454w4slwxBxPabUP9SSk", desc:"OG demon shooter classic.", genres:["Shooter","Action","Classic"]},
+  {name:"KIRBYMIRROR", id:"1KbQzfOim69cquie0se6dhdI_qq8d9gzU", desc:"Kirby mirror exploration.", genres:["Platformer","Adventure"]},
+  {name:"airship", id:"1MiSGDrecidiP-oo0xMHSUd6iXWxV2CXQ", desc:"Airborne action adventure.", genres:["Adventure","Action"]},
+  {name:"github repo (2)", id:"1NdyOuqgs3J7_3qlJaUjqYgYJY56ntWJ2", desc:"Extra dev project.", genres:["Misc / Unknown"]},
+  {name:"bad time simulator", id:"1OaoWn9P5N6LxBc6RSIi5xZld2K4q8M8U", desc:"Boss fight practice.", genres:["Action","Arcade"]},
+  {name:"crazy cadle 3d", id:"1Od6xm1qc1V1tpApXJHxBg-1RdHqaoHoj", desc:"3D physics puzzle.", genres:["Puzzle","Arcade"]},
+  {name:"packman", id:"1PBcHc3FvV6Ven0c89UgW-ki4jeC_LZs4", desc:"Maze chasing classic.", genres:["Classic","Arcade"]},
+  {name:"tetris", id:"1QPr2BMwpgzI0MxqcgdctS7MypAKpFuwX", desc:"Stack falling blocks.", genres:["Puzzle","Classic"]},
+  {name:"Drive mad (alt)", id:"1SJuCH3AGfTqLYTQ2CBmD1FOsD84MFYkr", desc:"More insane driving.", genres:["Arcade","Driving"]},
+  {name:"super mario world", id:"1TNjwC7Gzs_kR14-PJh54ngSAAjhPECZB", desc:"SNES Mario exploring.", genres:["Platformer","Classic"]},
+  {name:"basketball stars", id:"1YDJrKQhOJgqy18u1diFerl56Q1-AmFth", desc:"1v1 flashy basketball.", genres:["Sports","Arcade"]},
+  {name:"GN math", id:"1YfT-jGVAOgZG5hhSg3QNZokFW6TOnZqR", desc:"Quick math practice.", genres:["Puzzle","Educational"]},
+  {name:"diamond", id:"1ZudS-g8adXkHdqYT9LasYIpEWUZY2Uxa", desc:"Collect bright gems.", genres:["Arcade","Casual"]},
+  {name:"Games (collection)", id:"1bsTDsFbKtwWSXE5wGafkHAzconX_7Cs5", desc:"Mixed game files.", genres:["Misc / Unknown"]},
+  {name:"bad monday simulator", id:"1ctHnxwqCZoa7k3eSipQMrD8rbjKwYAk6", desc:"Survive terrible Monday.", genres:["Simulation","Arcade"]},
+  {name:"mario 64", id:"1meHE4gbQCiOYtPVZEQyFUhwIUReEQVVg", desc:"3D Mario platforming.", genres:["Platformer","Classic"]},
+  {name:"Karlson", id:"1oNXQ4Y6LFWxistaL0FwM3Vr1U5SR6vK_", desc:"Milk parkour shooting.", genres:["Shooter","Action","Platformer"]},
+  {name:"fryday night funking", id:"1sFJSAZ-YVQKQzeDkp8oioP-WWRsJqMxL", desc:"Beat rhythm opponents.", genres:["Rhythm","Arcade"]},
+  {name:"hollow knight", id:"1snKnat67LOzfb4xrJaH4KbvWDkl9VgNh", desc:"Explore deep bug world.", genres:["Platformer","Adventure","RPG"]},
+  {name:"half life", id:"1uMLy6LmNAzNlDdOl5q1mOO9A-2-A1Cbj", desc:"Sci-fi action adventure.", genres:["Shooter","Action","Adventure"]},
+  {name:"super mario bros 2", id:"1uV9EEYHerGmWwGmuTfOkOF82-lfC-Qxj", desc:"Throw vegetables everywhere.", genres:["Platformer","Classic"]},
+  {name:"escape road", id:"1uo7-vbjTgHUq_K5p7BFcgXmp7sQqTuTT", desc:"Fast escape driving.", genres:["Arcade","Driving"]},
+  {name:"iceclimbers", id:"1wgg3Y_Hoz_md66PFS2DN69Lo-z8NkhZl", desc:"Climb icy mountains.", genres:["Platformer","Classic"]},
+  {name:"jelly drift", id:"1wjWPMVo2K5QJvv_gNBwfVVO611iqlDHk", desc:"Slippery drifting challenge.", genres:["Arcade","Driving"]},
+  {name:"bit life", id:"1y3vumkXPhZtpjul18a7J3tafLE2KpoCg", desc:"Life choices simulator.", genres:["Simulation","RPG"]},
+  {name:"under wheels", id:"1zeZSkvUNQHRrCJJOPz6t8CnKSRn7CsA1", desc:"Unknown custom project.", genres:["Misc / Unknown"]}
+];
+
+// Populate genre filter dropdown
+const genreSet = new Set();
+games.forEach(g => g.genres.forEach(gn => genreSet.add(gn)));
+const genreFilter = document.getElementById("genreFilter");
+Array.from(genreSet).sort().forEach(gn => {
+  const opt = document.createElement("option");
+  opt.value = gn;
+  opt.textContent = gn;
+  genreFilter.appendChild(opt);
+});
+
+// Create game cards
+const grid = document.getElementById("grid");
+games.forEach(g => {
+  const card = document.createElement("div");
+  card.className="card";
+  card.dataset.genres = g.genres.join(",");
+
+  const thumb = document.createElement("div");
+  thumb.className="thumb";
+  thumb.textContent = g.name;
+  card.appendChild(thumb);
+
+  const title = document.createElement("div");
+  title.className="title";
+  title.textContent = g.name;
+  card.appendChild(title);
+
+  const dl = document.createElement("a");
+  dl.className="btn";
+  dl.href="https://drive.google.com/uc?export=download&id="+g.id;
+  dl.textContent="Download";
+  card.appendChild(dl);
+
+  const desc = document.createElement("div");
+  desc.className="desc";
+  desc.textContent = g.desc;
+  card.appendChild(desc);
+
+  grid.appendChild(card);
+});
+
+// Search + genre filter
+function updateFilter() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const selectedGenre = genreFilter.value;
+  document.querySelectorAll(".card").forEach(c=>{
+    const t = c.querySelector(".title").textContent.toLowerCase();
+    const genres = c.dataset.genres.split(",");
+    const matchesSearch = t.includes(q);
+    const matchesGenre = selectedGenre === "" || genres.includes(selectedGenre);
+    c.style.display = (matchesSearch && matchesGenre) ? "block" : "none";
+  });
+}
+
+document.getElementById("search").addEventListener("input", updateFilter);
+genreFilter.addEventListener("change", updateFilter);
+
+// Particle background
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+const particles = [];
+const particleCount = 120;
+
+function random(min,max){return Math.random()*(max-min)+min;}
+
+class Particle {
+  constructor(){
+    this.x = random(0,w);
+    this.y = random(0,h);
+    this.r = random(2,5);
+    this.dx = random(-1,1);
+    this.dy = random(-0.5,0.5);
+    this.color = `hsla(${random(180,280)}, 100%, 50%, 0.8)`;
+  }
+  update(){
+    this.x += this.dx;
+    this.y += this.dy;
+    if(this.x<0||this.x>w) this.dx*=-1;
+    if(this.y<0||this.y>h) this.dy*=-1;
+    this.draw();
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+  }
+}
+
+for(let i=0;i<particleCount;i++) particles.push(new Particle());
+
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>p.update());
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
